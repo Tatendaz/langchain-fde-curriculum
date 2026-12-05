@@ -6,3 +6,12 @@ rules:
     config:
       policies:
         "Tatendaz/coderabbit-failover/.github/workflows/reusable-merge-when-clean.yml": ref-pin
+  # merge-when-clean.yml starts on `workflow_run`, so the merge job wakes when CI ends. zizmor
+  # flags that trigger: a job it starts holds a write token and often runs code or files from
+  # the pull request. This job does not. It is one inline script with no checkout and no
+  # download. From the event, only the `if` in that file reads one field, the conclusion.
+  # Only that one line of that one file is allowed. If the line moves, change the number
+  # here; zizmor fails until you do.
+  dangerous-triggers:
+    ignore:
+      - merge-when-clean.yml:18

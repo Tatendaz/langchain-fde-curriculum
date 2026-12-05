@@ -11,6 +11,17 @@ on:
   status: {}
   pull_request_review:
     types: [submitted]
+  # Wake when CI ends. A check run sends no `status` event, so without this a PR whose CI ends
+  # after its review waits for the schedule. List every workflow that runs on a pull request,
+  # and never this one. zizmor flags `workflow_run`; .github/zizmor.yml allows this one line,
+  # by its number. The shared job checks out no code and reads nothing from the run.
+  workflow_run:
+    workflows: [CI, "Dependency review", "PR Gate", zizmor]
+    types: [completed]
+  # Wake when an app's check run ends. CodeRabbit's review is one. GitHub does not send this
+  # event for the check runs of Actions jobs.
+  check_run:
+    types: [completed]
   workflow_dispatch: {}
 
 permissions:
@@ -21,5 +32,10 @@ permissions:
 
 jobs:
   merge:
-    if: github.event_name != 'status' || github.event.state == 'success'
+    # Skip an event that cannot make a PR clean: a status, a workflow run or a check run that
+    # did not pass.
+    if: >-
+      (github.event_name != 'status' || github.event.state == 'success') &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') &&
+      (github.event_name != 'check_run' || github.event.check_run.conclusion == 'success')
     uses: Tatendaz/coderabbit-failover/.github/workflows/reusable-merge-when-clean.yml@merge-when-clean-v1
