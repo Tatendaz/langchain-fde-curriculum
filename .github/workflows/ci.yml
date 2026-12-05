@@ -19,6 +19,10 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # The merge-when-clean job merges with GITHUB_TOKEN, and GitHub starts no `push` run from that.
+  # The job sends this event after each merge, so this workflow runs on the default branch after the merge.
+  repository_dispatch:
+    types: [merge-when-clean]
   workflow_dispatch:
 
 # Least privilege. The repo currently defaults to read-only workflow tokens,
@@ -53,7 +57,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: ${{ env.UV_VERSION }}
           # Sets UV_PYTHON; uv provisions the interpreter itself, so no
@@ -90,7 +94,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
@@ -127,7 +131,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: ${{ env.UV_VERSION }}
           python-version: "3.12" # matches .python-version
