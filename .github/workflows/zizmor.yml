@@ -6,6 +6,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The merge-when-clean job merges with GITHUB_TOKEN, and GitHub starts no `push` run from that.
+  # The job sends this event after each merge, so this workflow runs on the default branch after the merge.
+  repository_dispatch:
+    types: [merge-when-clean]
 
 permissions:
   contents: read
